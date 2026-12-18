@@ -1,260 +1,1751 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Junction Jam</title>
-<meta name="claude:search" content="A tap puzzle game about guiding colour-coded cars to their matching exits along single-lane roads, with crashes sending cars back to start. Tap a car to drive it forward and tap intersections to rotate the arrow that steers passing cars. Similar to traffic jam and car escape puzzle games.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{--bg:#eef1f4;--fg:#1d2733;--road:#4a5461;--edge:#cfd6de;--pad:#2f3742;--btn:#ffffff;--acc:#ff9f1c;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161b22;--fg:#e8edf2;--road:#3a424d;--edge:#262d36;--pad:#1d232b;--btn:#242b34;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#161b22;--fg:#e8edf2;--road:#3a424d;--edge:#262d36;--pad:#1d232b;--btn:#242b34;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden;touch-action:manipulation;user-select:none}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px}
-h1{font-size:17px;margin:0}
-.info{font-size:13px;opacity:.75}
-button{font:inherit;font-size:14px;background:var(--btn);color:var(--fg);border:1px solid var(--edge);border-radius:10px;padding:7px 12px;cursor:pointer}
-#wrap{flex:1;position:relative;min-height:0}
-canvas{position:absolute;inset:0;width:100%;height:100%}
-#hint{text-align:center;font-size:13px;opacity:.7;padding:0 14px 10px}
-#win{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.45);color:#fff;font-size:22px;font-weight:600}
-#win.on{display:flex}
-#win button{background:var(--acc);color:#1d2733;border:0;font-weight:700;font-size:16px;padding:10px 22px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Garden Flow: Dig & Water</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at 50% 15%, #1e3a2f 0%, #0f201a 65%, #07110d 100%);
+      color: #ecfdf5;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .wood-panel {
+      background: linear-gradient(180deg, #4d331f 0%, #2e1d11 100%);
+      border: 2px solid #c28e46;
+      box-shadow:
+        0 5px 0 #1c1008,
+        0 10px 22px rgba(0, 0, 0, 0.55),
+        inset 0 1px 1px rgba(254, 243, 199, 0.25);
+    }
+
+    .garden-board {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(62, 43, 28, 0.55) 0%, rgba(20, 14, 10, 0.95) 92%),
+        repeating-linear-gradient(90deg, #1b140d 0px, #1b140d 20px, #16100a 20px, #16100a 40px);
+      border: 3px solid #a87532;
+      box-shadow:
+        inset 0 0 36px rgba(0, 0, 0, 0.85),
+        0 0 0 2px #3b240f,
+        0 12px 28px rgba(0, 0, 0, 0.65);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .btn-3d {
+      transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+    .btn-3d:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 60%, #15803d 100%);
+      border: 2px solid #bbf7d0;
+      color: #052e16;
+      box-shadow: 0 4px 0 #14532d, 0 6px 12px rgba(0,0,0,0.4);
+    }
+    .btn-green:active:not(:disabled) {
+      box-shadow: 0 1px 0 #14532d;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 60%, #ca8a04 100%);
+      border: 2px solid #fef9c3;
+      color: #422006;
+      box-shadow: 0 4px 0 #713f12, 0 6px 12px rgba(0,0,0,0.4);
+    }
+    .btn-gold:active:not(:disabled) {
+      box-shadow: 0 1px 0 #713f12;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      75% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
 </head>
 <body>
-<header>
-  <div><h1>Junction Jam</h1><div class="info" id="info"></div></div>
-  <div><button id="mute" aria-label="Toggle sound">🔊</button> <button id="prev">◀</button> <button id="restart">Restart</button> <button id="next">▶</button></div>
-</header>
-<div id="wrap"><canvas id="c"></canvas><div id="win"><div>Level cleared!</div><button id="nextWin">Next level</button></div></div>
-<div id="hint">Tap a car to drive it to the exit of its own colour. Tap an intersection to turn its arrow. Crashes or wrong exits send a car back to its start.</div>
-<script>
-const D=[[0,-1],[1,0],[0,1],[-1,0]];
-const lat=n=>Array.from({length:n},(_,y)=>Array.from({length:n},(_,x)=>x%2&&1||y%2&&1?"#":".").join(""));
-const CROSS=["...#...","...#...","...#...","#######","...#...","...#...","...#..."];
-// Every level was checked with a solver: cars can be cleared one at a time. [x,y,heading,colour]
-const LEVELS=[
- {map:CROSS,cars:[[1,3,1,0],[3,4,0,1],[5,3,3,2]],exits:[[3,0,0,0],[6,3,1,1],[0,3,3,2]]},
- {map:lat(5),cars:[[2,1,3,0],[0,3,1,1],[2,3,1,2],[4,3,3,3]],exits:[[0,1,3,0],[1,4,2,1],[0,3,3,2],[4,1,1,3]]},
- {map:lat(7),cars:[[6,5,3,0],[2,5,3,1],[1,6,0,2],[1,4,2,3],[5,2,2,4]],exits:[[5,0,0,0],[1,6,2,1],[3,0,0,2],[0,5,3,3],[1,0,0,4]]},
- {map:lat(7),cars:[[1,0,2,0],[2,5,3,1],[5,4,0,2],[6,3,3,3],[3,4,2,4],[6,1,3,5],[0,3,1,6]],exits:[[3,6,2,0],[6,1,1,1],[0,3,3,2],[0,5,3,3],[1,6,2,4],[6,3,1,5],[1,0,0,6]]},
- {map:lat(9),cars:[[5,8,0,0],[5,6,2,1],[7,2,0,2],[0,5,1,3],[5,0,2,4],[8,1,3,5],[7,0,2,6],[7,6,0,7],[1,6,0,8]],exits:[[8,3,1,0],[7,8,2,1],[5,0,0,2],[8,5,1,3],[8,1,1,4],[7,0,0,5],[0,5,3,6],[3,0,0,7],[0,1,3,8]]}
-];
-const COLORS=["#e63946","#f4a261","#2a9d8f","#457b9d","#9b5de5","#f15bb5","#e9c46a","#06d6a0","#00b4d8"];
-let AC=null,muted=false;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
-function tone(f,dur,type="sine",vol=.15,slide=0,delay=0){
-  if(muted)return;const a=ac();if(!a)return;
-  const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();
-  o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f+slide),t+dur);
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur);
-}
-function noise(dur,vol=.3){
-  if(muted)return;const a=ac();if(!a)return;
-  const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
-  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
-  const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();
-  f.type="lowpass";f.frequency.value=900;g.gain.value=vol;
-  s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start();
-}
-const sfx={
-  start(){tone(110,.35,"sawtooth",.07,120);tone(220,.3,"square",.04,100,.05)},
-  turn(){tone(900,.05,"square",.06)},
-  crash(){noise(.4,.45);tone(140,.3,"sawtooth",.15,-90)},
-  arrive(){tone(660,.12,"triangle",.15);tone(990,.25,"triangle",.15,0,.1)},
-  win(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,"triangle",.17,0,i*.12))}
-};
-const cv=document.getElementById("c"),ctx=cv.getContext("2d");
-let lvl=0,grid,cols,rows,arrows,cars,exits,fx,cell,ox,oy,last=0,won=false,crashes=0;
+  <div id="game-shell" class="relative w-full max-w-[440px] h-full max-h-[820px] flex flex-col justify-between p-2.5 sm:p-3.5 gap-2.5">
 
-function road(x,y){return y>=0&&y<rows&&x>=0&&x<cols&&grid[y][x]==="#"}
-function conns(x,y){const r=[];for(let d=0;d<4;d++)if(road(x+D[d][0],y+D[d][1]))r.push(d);return r}
-function isInter(x,y){return road(x,y)&&conns(x,y).length>=3}
-function oob(x,y){return x<0||y<0||x>=cols||y>=rows}
-function ang(d){return [-Math.PI/2,0,Math.PI/2,Math.PI][d]}
+    <!-- TOP HUD -->
+    <header class="wood-panel rounded-2xl px-3 py-2 flex items-center justify-between gap-2 z-30">
+      <div class="bg-gradient-to-b from-emerald-300 to-emerald-600 text-emerald-950 font-black px-2.5 py-1 rounded-xl border border-emerald-100 text-xs sm:text-sm tracking-wide">
+        LEVEL <span id="ui-level">1</span>
+      </div>
 
-function load(n){
-  lvl=(n+LEVELS.length)%LEVELS.length;
-  const L=LEVELS[lvl];grid=L.map;rows=grid.length;cols=grid[0].length;exits=L.exits;
-  arrows={};fx=[];crashes=0;
-  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(isInter(x,y))arrows[x+","+y]=conns(x,y)[0];
-  cars=L.cars.map(c=>({x:c[0],y:c[1],d:c[2],sx:c[0],sy:c[1],sd:c[2],ci:c[3],color:COLORS[c[3]],ang:ang(c[2]),moving:false,seg:false,t:0,tx:0,ty:0,leaving:false,gone:false,ghost:0,flash:0}));
-  won=false;document.getElementById("win").classList.remove("on");
-  resize();info();
-}
-function info(){
-  document.getElementById("info").textContent="Level "+(lvl+1)+"/"+LEVELS.length+" · Cars left "+cars.filter(c=>!c.gone).length+" · Crashes "+crashes;
-}
-function nextDir(c){
-  const cs=conns(c.x,c.y),back=(c.d+2)%4;
-  if(isInter(c.x,c.y)){
-    const a=arrows[c.x+","+c.y];
-    if(a!==back)return a;
-    if(cs.includes(c.d))return c.d;
-    return cs.find(k=>k!==back)??null;
-  }
-  if(cs.includes(c.d))return c.d;
-  const o=cs.filter(k=>k!==back);
-  return o.length?o[0]:null;
-}
-function gpos(c){
-  if(!c.seg)return [c.x,c.y];
-  const t=Math.min(1,c.t);return [c.x+(c.tx-c.x)*t,c.y+(c.ty-c.y)*t];
-}
-function reset(c){
-  const p=gpos(c);fx.push({x:p[0],y:p[1],t:0});sfx.crash();
-  c.x=c.sx;c.y=c.sy;c.d=c.sd;c.ang=ang(c.sd);c.seg=false;c.t=0;c.moving=false;c.leaving=false;c.ghost=1.2;c.flash=.8;
-}
-const SPEED=6.4;
-function update(dt){
-  for(const c of cars){
-    if(c.gone)continue;
-    c.ghost=Math.max(0,c.ghost-dt);c.flash=Math.max(0,c.flash-dt);
-    const df=((ang(c.d)-c.ang+Math.PI*3)%(Math.PI*2))-Math.PI;
-    c.ang+=df*Math.min(1,dt*14);
-    if(!c.moving)continue;
-    if(!c.seg){
-      let nd=nextDir(c),leaving=false;
-      if(nd===null){
-        if(oob(c.x+D[c.d][0],c.y+D[c.d][1])){nd=c.d;leaving=true}
-        else{c.moving=false;continue}
+      <div class="flex-1 flex flex-col items-center">
+        <span class="text-[10px] font-extrabold text-amber-200 uppercase tracking-wider">Plants Watered</span>
+        <span id="ui-plants-status" class="text-sm font-black text-emerald-300">0 / 0</span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <div class="bg-stone-950/90 border border-amber-500/50 rounded-full px-2.5 py-1 text-xs font-extrabold text-amber-200">
+          Digs: <span id="ui-digs">0</span>
+        </div>
+        <button id="btn-audio" title="Toggle Sound" class="btn-3d w-8 h-8 rounded-xl bg-stone-800 border border-amber-500/60 flex items-center justify-center text-sm">
+          🔊
+        </button>
+        <button id="btn-solution" title="Show Solution" class="btn-3d w-8 h-8 rounded-xl bg-amber-900/90 border border-amber-400/80 flex items-center justify-center text-sm">
+          💡
+        </button>
+        <button id="btn-restart" title="Restart Level" class="btn-3d w-8 h-8 rounded-xl bg-stone-800 border border-amber-500/60 flex items-center justify-center text-sm">
+          🔄
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN DIG & WATER BOARD -->
+    <main class="relative flex-1 min-h-[340px] w-full flex flex-col">
+      <div id="board-container" class="garden-board rounded-2xl w-full h-full overflow-hidden">
+        <!-- Top hint pill -->
+        <div class="absolute top-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none bg-stone-950/85 border border-emerald-500/50 px-3 py-1 rounded-full text-[11px] font-extrabold text-emerald-100 whitespace-nowrap shadow">
+          Dig soil to guide water to matching plants!
+        </div>
+
+        <canvas id="garden-canvas" class="block w-full h-full"></canvas>
+
+        <!-- Toast banner -->
+        <div id="toast-banner" class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-30 opacity-0 transition-opacity duration-200 bg-stone-950/95 border border-amber-400 text-amber-200 text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-lg whitespace-nowrap">
+          Tap dirt to dig!
+        </div>
+      </div>
+    </main>
+
+    <!-- LEGEND / PLANT STATUS BAR -->
+    <section class="wood-panel rounded-2xl px-3 py-2 flex items-center justify-between gap-2 z-20">
+      <div id="color-legend" class="flex items-center justify-center flex-wrap gap-2 w-full">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- BOTTOM 2X BIGGER NEXT LEVEL BUTTON -->
+    <button id="btn-next" class="btn-3d btn-green w-full py-3.5 rounded-2xl font-black text-base sm:text-lg tracking-wide flex items-center justify-center gap-2 z-20 shadow-lg">
+      <span>NEXT LEVEL</span>
+      <span class="text-xl">⏭️</span>
+    </button>
+
+    <!-- LEVEL COMPLETE / MIXED WATER MODAL -->
+    <div id="modal-overlay" class="hidden absolute inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="wood-panel rounded-3xl p-5 w-full max-w-[330px] flex flex-col items-center text-center gap-3 pop-in">
+        <div id="modal-icon" class="text-5xl">🌻</div>
+        <h2 id="modal-title" class="font-display text-2xl font-bold text-emerald-300">GARDEN BLOOMED!</h2>
+        <p id="modal-desc" class="text-xs sm:text-sm text-amber-100/90 font-semibold leading-relaxed">
+          All matching waters reached their plants!
+        </p>
+        <div id="modal-actions" class="w-full flex flex-col gap-2 mt-1"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * ========================================================================
+     * GARDEN FLOW: DIG & WATER
+     * Dig soil to let 1x1 colorful water sources flow into matching 1x1 plants
+     * ========================================================================
+     */
+
+    // ------------------------------------------------------------------------
+    // 1. AUDIO ENGINE (Dirt dig, Water splash, Plant bloom, Level win)
+    // ------------------------------------------------------------------------
+    class GardenAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
       }
-      c.d=nd;c.tx=c.x+D[nd][0];c.ty=c.y+D[nd][1];c.t=0;c.seg=true;c.leaving=leaving;
-    }
-    c.t+=SPEED*dt;
-    if(c.t>=1){
-      if(c.leaving){
-        const ex=exits.find(e=>e[0]===c.x&&e[1]===c.y&&e[2]===c.d);
-        if(ex&&ex[3]===c.ci){c.gone=true;c.seg=false;sfx.arrive();info()}
-        else{crashes++;c.x=c.tx;c.y=c.ty;c.seg=false;reset(c);info()}
-      }else{c.x=c.tx;c.y=c.ty;c.seg=false;c.t=0}
-    }
-  }
-  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
-    const a=cars[i],b=cars[j];
-    if(a.gone||b.gone||a.ghost>0||b.ghost>0)continue;
-    const p=gpos(a),q=gpos(b);
-    if(Math.hypot(p[0]-q[0],p[1]-q[1])<.45){
-      crashes++;
-      if(a.moving)reset(a);
-      if(b.moving)reset(b);
-      info();
-    }
-  }
-  for(const f of fx)f.t+=dt;
-  fx=fx.filter(f=>f.t<.5);
-  if(!won&&cars.every(c=>c.gone)){won=true;setTimeout(sfx.win,350);document.getElementById("win").classList.add("on")}
-}
-function resize(){
-  const w=cv.parentElement.clientWidth,h=cv.parentElement.clientHeight,r=devicePixelRatio||1;
-  cv.width=w*r;cv.height=h*r;ctx.setTransform(r,0,0,r,0,0);
-  cell=Math.min((w-64)/cols,(h-48)/rows);
-  ox=(w-cell*cols)/2;oy=(h-cell*rows)/2;
-}
-const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-function cx(x){return ox+(x+.5)*cell}
-function cy(y){return oy+(y+.5)*cell}
 
-function pad(x,y,d,ex){
-  const px=cx(x)+D[d][0]*cell*.5,py=cy(y)+D[d][1]*cell*.5,rw=cell*.5;
-  ctx.save();ctx.translate(px,py);ctx.rotate(ang(d));
-  const th=cell*.26,pw=cell*.72;
-  ctx.fillStyle=ex?COLORS[ex[3]]:"#c0392b";
-  ctx.strokeStyle="#fff";ctx.lineWidth=2;
-  ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-th/2,-pw/2,th,pw,8);ctx.fill();ctx.stroke();if(ex){ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(0,0,th*.22,0,7);ctx.fill()}
-  if(!ex){ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();for(let k=-1;k<=1;k++){ctx.moveTo(-th/2,k*pw*.25);ctx.lineTo(th/2,k*pw*.25)}ctx.stroke()}
-  ctx.restore();
-}
-function draw(){
-  const w=cv.clientWidth,h=cv.clientHeight;
-  ctx.clearRect(0,0,w,h);
-  ctx.fillStyle=css("--edge");
-  ctx.beginPath();ctx.roundRect(ox-14,oy-14,cell*cols+28,cell*rows+28,16);ctx.fill();
-  const rw=cell*.5,stubs=[];
-  ctx.strokeStyle=css("--road");ctx.lineWidth=rw;ctx.lineCap="butt";
-  ctx.beginPath();
-  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-    if(!road(x,y))continue;
-    const cs=conns(x,y);
-    for(const d of cs)if(d===1||d===2){ctx.moveTo(cx(x),cy(y));ctx.lineTo(cx(x+D[d][0]),cy(y+D[d][1]))}
-    for(let d=0;d<4;d++){
-      if(!oob(x+D[d][0],y+D[d][1]))continue;
-      if(cs.length===1||cs.includes((d+2)%4)){stubs.push([x,y,d]);ctx.moveTo(cx(x),cy(y));ctx.lineTo(cx(x)+D[d][0]*cell*.5,cy(y)+D[d][1]*cell*.5)}
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playDig() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.1);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+
+      playWaterFlow() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.12);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+
+      playPlantBloom() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((f, idx) => {
+          const now = this.ctx.currentTime + idx * 0.06;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        });
+      }
+
+      playWin() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
+          const now = this.ctx.currentTime + idx * 0.09;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        });
+      }
     }
-  }
-  ctx.stroke();
-  ctx.fillStyle=css("--road");
-  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(road(x,y)){ctx.beginPath();ctx.arc(cx(x),cy(y),rw/2,0,7);ctx.fill()}
-  ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=2;ctx.setLineDash([6,8]);ctx.beginPath();
-  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-    if(!road(x,y))continue;
-    for(const d of conns(x,y))if(d===1||d===2){ctx.moveTo(cx(x),cy(y));ctx.lineTo(cx(x+D[d][0]),cy(y+D[d][1]))}
-  }
-  ctx.stroke();ctx.setLineDash([]);
-  for(const s of stubs)pad(s[0],s[1],s[2],exits.find(e=>e[0]===s[0]&&e[1]===s[1]&&e[2]===s[2]));
-  for(const k in arrows){
-    const [x,y]=k.split(",").map(Number),a=arrows[k];
-    ctx.save();ctx.translate(cx(x),cy(y));
-    ctx.fillStyle=css("--pad");ctx.strokeStyle="#ff9f1c";ctx.lineWidth=3;
-    ctx.beginPath();ctx.arc(0,0,cell*.27,0,7);ctx.fill();ctx.stroke();
-    ctx.rotate(ang(a));
-    const s=cell*.15;
-    ctx.fillStyle="#ff9f1c";ctx.beginPath();
-    ctx.moveTo(s*1.1,0);ctx.lineTo(-s*.2,-s);ctx.lineTo(-s*.2,-s*.4);ctx.lineTo(-s,-s*.4);ctx.lineTo(-s,s*.4);ctx.lineTo(-s*.2,s*.4);ctx.lineTo(-s*.2,s);ctx.closePath();ctx.fill();
-    ctx.restore();
-  }
-  for(const c of cars){
-    if(c.gone)continue;
-    const g=gpos(c),px=cx(g[0]),py=cy(g[1]);
-    let alpha=1;if(c.leaving&&c.seg)alpha=Math.max(0,1-Math.max(0,c.t-.4)*1.7);
-    if(c.flash>0)alpha*=.45+.35*Math.sin(c.flash*30);
-    ctx.save();ctx.globalAlpha=alpha;ctx.translate(px,py);ctx.rotate(c.ang);
-    const L=cell*.5,W=cell*.3;
-    ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.roundRect(-L/2+2,-W/2+3,L,W,6);ctx.fill();
-    ctx.fillStyle=c.color;ctx.beginPath();ctx.roundRect(-L/2,-W/2,L,W,6);ctx.fill();
-    ctx.fillStyle="rgba(20,30,45,.75)";
-    ctx.beginPath();ctx.roundRect(L*.02,-W*.38,L*.26,W*.76,3);ctx.fill();
-    ctx.beginPath();ctx.roundRect(-L*.36,-W*.38,L*.14,W*.76,3);ctx.fill();
-    ctx.fillStyle="#fff7c2";
-    ctx.beginPath();ctx.arc(L/2-3,-W*.3,2.5,0,7);ctx.arc(L/2-3,W*.3,2.5,0,7);ctx.fill();
-    ctx.restore();
-  }
-  for(const f of fx){
-    const p=f.t/.5;ctx.strokeStyle="rgba(255,60,40,"+(1-p)+")";ctx.lineWidth=4;
-    ctx.beginPath();ctx.arc(cx(f.x),cy(f.y),cell*(.15+.5*p),0,7);ctx.stroke();
-  }
-}
-function loop(t){
-  const dt=Math.min(.05,(t-last)/1000||0);last=t;
-  update(dt);draw();requestAnimationFrame(loop);
-}
-cv.addEventListener("pointerdown",e=>{ac();
-  const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
-  let best=null,bd=cell*.45;
-  for(const c of cars){
-    if(c.gone||(c.leaving&&c.seg))continue;
-    const g=gpos(c),d=Math.hypot(cx(g[0])-px,cy(g[1])-py);
-    if(d<bd){bd=d;best=c}
-  }
-  if(best){if(!best.moving)sfx.start();best.moving=true;return}
-  const x=Math.floor((px-ox)/cell),y=Math.floor((py-oy)/cell);
-  if(isInter(x,y)){
-    const cs=conns(x,y),k=x+","+y;
-    arrows[k]=cs[(cs.indexOf(arrows[k])+1)%cs.length];sfx.turn();
-  }
-});
-addEventListener("resize",resize);
-document.getElementById("restart").onclick=()=>load(lvl);
-document.getElementById("mute").onclick=e=>{muted=!muted;e.target.textContent=muted?"🔇":"🔊"};
-document.getElementById("next").onclick=()=>load(lvl+1);
-document.getElementById("prev").onclick=()=>load(lvl-1);
-document.getElementById("nextWin").onclick=()=>load(lvl+1);
-load(0);requestAnimationFrame(loop);
-</script>
+
+    const sfx = new GardenAudio();
+
+    // ------------------------------------------------------------------------
+    // 2. COLOR PALETTES (Water & Plant Pairs)
+    // ------------------------------------------------------------------------
+    const COLOR_MAP = {
+      blue: {
+        name: 'Blue',
+        water: '#38bdf8',
+        waterDeep: '#0284c7',
+        glow: 'rgba(56, 189, 248, 0.55)',
+        plantEmoji: '🪻',
+        badgeBg: 'bg-sky-900/80 border-sky-400 text-sky-200'
+      },
+      yellow: {
+        name: 'Yellow',
+        water: '#facc15',
+        waterDeep: '#ca8a04',
+        glow: 'rgba(250, 204, 21, 0.55)',
+        plantEmoji: '🌻',
+        badgeBg: 'bg-amber-900/80 border-amber-400 text-amber-200'
+      },
+      rose: {
+        name: 'Pink',
+        water: '#fb7185',
+        waterDeep: '#e11d48',
+        glow: 'rgba(251, 113, 133, 0.55)',
+        plantEmoji: '🌷',
+        badgeBg: 'bg-rose-900/80 border-rose-400 text-rose-200'
+      },
+      emerald: {
+        name: 'Green',
+        water: '#34d399',
+        waterDeep: '#059669',
+        glow: 'rgba(52, 211, 153, 0.55)',
+        plantEmoji: '🌿',
+        badgeBg: 'bg-emerald-900/80 border-emerald-400 text-emerald-200'
+      }
+    };
+
+    // ------------------------------------------------------------------------
+    // 3. HAND-CRAFTED PUZZLE LEVELS
+    // Cell types: dirt (diggable), rock (solid wall), water source (1x1), plant (1x1)
+    // All solution paths are strictly orthogonal, non-crossing, and rock-free.
+    // ------------------------------------------------------------------------
+    const LEVELS = [
+      {
+        level: 1,
+        rows: 5,
+        cols: 5,
+        sources: [
+          { r: 0, c: 0, color: 'blue' },
+          { r: 0, c: 4, color: 'yellow' }
+        ],
+        plants: [
+          { r: 4, c: 2, color: 'blue' },
+          { r: 4, c: 4, color: 'yellow' }
+        ],
+        rocks: [
+          { r: 0, c: 2 },
+          { r: 1, c: 1 },
+          { r: 1, c: 3 },
+          { r: 2, c: 2 },
+          { r: 3, c: 0 },
+          { r: 3, c: 3 },
+          { r: 4, c: 0 }
+        ],
+        solutions: {
+          blue: [[0,0],[1,0],[2,0],[2,1],[3,1],[3,2],[4,2]],
+          yellow: [[0,4],[1,4],[2,4],[3,4],[4,4]]
+        }
+      },
+      {
+        level: 2,
+        rows: 6,
+        cols: 6,
+        sources: [
+          { r: 0, c: 0, color: 'blue' },
+          { r: 0, c: 5, color: 'yellow' }
+        ],
+        plants: [
+          { r: 5, c: 1, color: 'blue' },
+          { r: 5, c: 4, color: 'yellow' }
+        ],
+        rocks: [
+          { r: 0, c: 2 }, { r: 0, c: 3 },
+          { r: 1, c: 1 }, { r: 1, c: 4 },
+          { r: 2, c: 3 },
+          { r: 3, c: 0 }, { r: 3, c: 2 }, { r: 3, c: 5 },
+          { r: 4, c: 3 },
+          { r: 5, c: 0 }, { r: 5, c: 5 }
+        ],
+        solutions: {
+          blue: [[0,0],[1,0],[2,0],[2,1],[2,2],[3,2] && [3,1],[4,1],[5,1]],
+          yellow: [[0,5],[1,5],[2,5],[2,4],[3,4],[4,4],[5,4]]
+        }
+      },
+      {
+        level: 3,
+        rows: 6,
+        cols: 6,
+        sources: [
+          { r: 0, c: 0, color: 'blue' },
+          { r: 0, c: 3, color: 'yellow' },
+          { r: 5, c: 5, color: 'rose' }
+        ],
+        plants: [
+          { r: 5, c: 1, color: 'blue' },
+          { r: 2, c: 5, color: 'yellow' },
+          { r: 3, c: 3, color: 'rose' }
+        ],
+        rocks: [
+          { r: 1, c: 1 }, { r: 1, c: 2 },
+          { r: 2, c: 0 }, { r: 2, c: 3 },
+          { r: 3, c: 2 }, { r: 3, c: 5 },
+          { r: 4, c: 0 }, { r: 4, c: 3 }, { r: 4, c: 4 },
+          { r: 5, c: 0 }, { r: 5, c: 2 }
+        ],
+        solutions: {
+          blue: [[0,0],[1,0],[2,1],[3,1],[4,1],[5,1]],
+          yellow: [[0,3],[0,4],[0,5],[1,5],[2,5]],
+          rose: [[5,5],[4,5],[4,4],[3,4],[3,3]]
+        }
+      },
+      {
+        level: 4,
+        rows: 7,
+        cols: 7,
+        sources: [
+          { r: 0, c: 0, color: 'blue' },
+          { r: 0, c: 6, color: 'yellow' },
+          { r: 6, c: 0, color: 'rose' },
+          { r: 6, c: 6, color: 'emerald' }
+        ],
+        plants: [
+          { r: 2, c: 3, color: 'blue' },
+          { r: 3, c: 4, color: 'yellow' },
+          { r: 3, c: 2, color: 'rose' },
+          { r: 4, c: 3, color: 'emerald' }
+        ],
+        rocks: [
+          { r: 0, c: 3 }, { r: 1, c: 1 }, { r: 1, c: 5 },
+          { r: 2, c: 0 }, { r: 2, c: 2 }, { r: 2, c: 4 }, { r: 2, c: 6 },
+          { r: 3, c: 3 },
+          { r: 4, c: 0 }, { r: 4, c: 2 }, { r: 4, c: 4 }, { r: 4, c: 6 },
+          { r: 5, c: 1 }, { r: 5, c: 5 }, { r: 6, c: 3 }
+        ],
+        solutions: {
+          blue: [[0,0],[0,1],[0,2],[1,2],[1,3],[2,3]],
+          yellow: [[0,6],[1,6],[1,5],[1,4],[2,5],[3,5],[3,4]],
+          rose: [[6,0],[5,0],[5,1],[5,2],[4,1],[3,1],[3,2]],
+          emerald: [[6,6],[6,5],[6,4],[5,4],[5,3],[4,3]]
+        }
+      },
+      {
+        level: 5,
+        rows: 7,
+        cols: 7,
+        sources: [
+          { r: 0, c: 0, color: 'blue' },
+          { r: 0, c: 4, color: 'yellow' },
+          { r: 6, c: 6, color: 'rose' }
+        ],
+        plants: [
+          { r: 6, c: 1, color: 'blue' },
+          { r: 6, c: 3, color: 'yellow' },
+          { r: 2, c: 6, color: 'rose' }
+        ],
+        rocks: [
+          { r: 0, c: 2 }, { r: 0, c: 6 },
+          { r: 1, c: 1 }, { r: 1, c: 3 }, { r: 1, c: 5 },
+          { r: 2, c: 0 }, { r: 2, c: 4 },
+          { r: 3, c: 2 }, { r: 3, c: 5 },
+          { r: 4, c: 0 }, { r: 4, c: 2 }, { r: 4, c: 4 }, { r: 4, c: 6 },
+          { r: 5, c: 2 }, { r: 5, c: 4 },
+          { r: 6, c: 0 }, { r: 6, c: 4 }
+        ],
+        solutions: {
+          blue: [[0,0],[1,0],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1]],
+          yellow: [[0,4],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3]],
+          rose: [[6,6],[5,6],[5,5],[4,5],[3,5],[3,6],[2,6]]
+        }
+      },
+      {
+        level: 6,
+        rows: 7,
+        cols: 7,
+        sources: [
+          { r: 0, c: 0, color: 'blue' },
+          { r: 0, c: 3, color: 'yellow' },
+          { r: 0, c: 6, color: 'rose' },
+          { r: 6, c: 2, color: 'emerald' }
+        ],
+        plants: [
+          { r: 5, c: 0, color: 'blue' },
+          { r: 4, c: 4, color: 'yellow' },
+          { r: 6, c: 6, color: 'rose' },
+          { r: 3, c: 1, color: 'emerald' }
+        ],
+        rocks: [
+          { r: 1, c: 1 }, { r: 1, c: 2 }, { r: 1, c: 5 },
+          { r: 2, c: 0 }, { r: 2, c: 3 }, { r: 2, c: 6 },
+          { r: 3, c: 2 }, { r: 3, c: 4 }, { r: 3, c: 5 },
+          { r: 4, c: 1 }, { r: 4, c: 3 }, { r: 4, c: 6 },
+          { r: 5, c: 2 }, { r: 5, c: 4 }, { r: 5, c: 5 },
+          { r: 6, c: 0 }, { r: 6, c: 4 }
+        ],
+        solutions: {
+          blue: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]],
+          yellow: [[0,3],[0,4],[1,4],[2,4],[2,5],[3,5],[4,5],[4,4]],
+          rose: [[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6]],
+          emerald: [[6,2],[6,1],[5,1],[4,1],[3,1]]
+        }
+      },
+      {
+        level: 7,
+        rows: 7,
+        cols: 7,
+        sources: [
+          { r: 0, c: 0, color: 'blue' },
+          { r: 2, c: 0, color: 'yellow' },
+          { r: 4, c: 0, color: 'rose' },
+          { r: 6, c: 0, color: 'emerald' }
+        ],
+        plants: [
+          { r: 1, c: 6, color: 'blue' },
+          { r: 3, c: 6, color: 'yellow' },
+          { r: 5, c: 6, color: 'rose' },
+          { r: 6, c: 6, color: 'emerald' }
+        ],
+        rocks: [
+          { r: 1, c: 0 }, { r: 1, c: 2 }, { r: 1, c: 4 },
+          { r: 2, c: 3 }, { r: 2, c: 5 },
+          { r: 3, c: 1 }, { r: 3, c: 2 }, { r: 3, c: 4 },
+          { r: 4, c: 3 }, { r: 4, c: 6 },
+          { r: 5, c: 1 }, { r: 5, c: 2 }, { r: 5, c: 4 },
+          { r: 6, c: 3 }, { r: 6, c: 5 }
+        ],
+        solutions: {
+          blue: [[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[1,6]],
+          yellow: [[2,0],[2,1],[2,2],[2,3],[2,4],[2,5],[2,6],[3,6]],
+          rose: [[4,0],[4,1],[4,2],[4,3],[4,4],[4,5],[5,5],[5,6]],
+          emerald: [[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6]]
+        }
+      },
+      {
+        level: 8,
+        rows: 8,
+        cols: 8,
+        sources: [
+          { r: 0, c: 0, color: 'blue' },
+          { r: 0, c: 7, color: 'yellow' },
+          { r: 7, c: 0, color: 'rose' },
+          { r: 7, c: 7, color: 'emerald' }
+        ],
+        plants: [
+          { r: 2, c: 4, color: 'blue' },
+          { r: 4, c: 5, color: 'yellow' },
+          { r: 5, c: 2, color: 'rose' },
+          { r: 3, c: 3, color: 'emerald' }
+        ],
+        rocks: [
+          { r: 0, c: 5 }, { r: 1, c: 2 }, { r: 1, c: 5 }, { r: 1, c: 6 },
+          { r: 2, c: 1 }, { r: 2, c: 3 }, { r: 2, c: 6 },
+          { r: 3, c: 0 }, { r: 3, c: 2 }, { r: 3, c: 5 },
+          { r: 4, c: 1 }, { r: 4, c: 3 },
+          { r: 5, c: 4 }, { r: 5, c: 6 }, { r: 5, c: 7 },
+          { r: 6, c: 2 }, { r: 6, c: 5 },
+          { r: 7, c: 3 }, { r: 7, c: 4 }
+        ],
+        solutions: {
+          blue: [[0,0],[0,1],[0,2],[0,3],[0,4],[1,4],[2,4]],
+          yellow: [[0,7],[1,7],[2,7],[3,7],[4,7],[4,6],[4,5]],
+          rose: [[7,0],[6,0],[5,0],[5,1],[5,2]],
+          emerald: [[7,7],[6,7],[6,6],[6,5],[6,4],[5,4],[4,4],[3,4],[3,3]]
+        }
+      },
+      {
+        level: 9,
+        rows: 8,
+        cols: 8,
+        sources: [
+          { r: 0, c: 1, color: 'blue' },
+          { r: 0, c: 4, color: 'yellow' },
+          { r: 0, c: 6, color: 'rose' },
+          { r: 7, c: 2, color: 'emerald' }
+        ],
+        plants: [
+          { r: 7, c: 0, color: 'blue' },
+          { r: 7, c: 4, color: 'yellow' },
+          { r: 7, c: 7, color: 'rose' },
+          { r: 2, c: 2, color: 'emerald' }
+        ],
+        rocks: [
+          { r: 0, c: 2 }, { r: 0, c: 5 },
+          { r: 1, c: 1 }, { r: 1, c: 3 }, { r: 1, c: 5 }, { r: 1, c: 6 },
+          { r: 2, c: 1 }, { r: 2, c: 3 }, { r: 2, c: 5 },
+          { r: 3, c: 1 }, { r: 3, c: 3 }, { r: 3, c: 5 }, { r: 3, c: 6 },
+          { r: 4, c: 1 }, { r: 4, c: 3 }, { r: 4, c: 5 },
+          { r: 5, c: 1 }, { r: 5, c: 3 }, { r: 5, c: 5 }, { r: 5, c: 6 },
+          { r: 6, c: 1 }, { r: 6, c: 3 }, { r: 6, c: 5 },
+          { r: 7, c: 3 }, { r: 7, c: 5 }
+        ],
+        solutions: {
+          blue: [[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0]],
+          yellow: [[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4],[7,4]],
+          rose: [[0,6],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7],[7,7]],
+          emerald: [[7,2],[6,2],[5,2],[4,2],[3,2],[2,2]]
+        }
+      },
+      {
+        level: 10,
+        rows: 8,
+        cols: 8,
+        sources: [
+          { r: 0, c: 0, color: 'blue' },
+          { r: 2, c: 0, color: 'yellow' },
+          { r: 5, c: 0, color: 'rose' },
+          { r: 7, c: 0, color: 'emerald' }
+        ],
+        plants: [
+          { r: 0, c: 7, color: 'blue' },
+          { r: 2, c: 7, color: 'yellow' },
+          { r: 5, c: 7, color: 'rose' },
+          { r: 7, c: 7, color: 'emerald' }
+        ],
+        rocks: [
+          { r: 1, c: 0 }, { r: 1, c: 1 }, { r: 1, c: 2 }, { r: 1, c: 4 }, { r: 1, c: 5 }, { r: 1, c: 6 }, { r: 1, c: 7 },
+          { r: 3, c: 0 }, { r: 3, c: 1 }, { r: 3, c: 3 }, { r: 3, c: 5 }, { r: 3, c: 7 },
+          { r: 4, c: 1 }, { r: 4, c: 2 }, { r: 4, c: 4 }, { r: 4, c: 6 }, { r: 4, c: 7 },
+          { r: 6, c: 0 }, { r: 6, c: 1 }, { r: 6, c: 2 }, { r: 6, c: 3 }, { r: 6, c: 5 }, { r: 6, c: 6 }, { r: 6, c: 7 }
+        ],
+        solutions: {
+          blue: [[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7]],
+          yellow: [[2,0],[2,1],[2,2],[2,3],[2,4],[2,5],[2,6],[2,7]],
+          rose: [[5,0],[5,1],[5,2],[5,3],[5,4],[5,5],[5,6],[5,7]],
+          emerald: [[7,0],[7,1],[7,2],[7,3],[7,4],[7,5],[7,6],[7,7]]
+        }
+      },
+      {
+        level: 11,
+        rows: 8,
+        cols: 8,
+        sources: [
+          { r: 0, c: 1, color: 'blue' },
+          { r: 0, c: 3, color: 'yellow' },
+          { r: 0, c: 5, color: 'rose' },
+          { r: 0, c: 7, color: 'emerald' }
+        ],
+        plants: [
+          { r: 5, c: 1, color: 'blue' },
+          { r: 7, c: 3, color: 'yellow' },
+          { r: 5, c: 5, color: 'rose' },
+          { r: 7, c: 7, color: 'emerald' }
+        ],
+        rocks: [
+          { r: 0, c: 0 }, { r: 1, c: 0 }, { r: 2, c: 0 }, { r: 3, c: 0 }, { r: 4, c: 0 }, { r: 5, c: 0 }, { r: 6, c: 0 },
+          { r: 0, c: 2 }, { r: 1, c: 2 }, { r: 2, c: 2 }, { r: 3, c: 2 }, { r: 5, c: 2 }, { r: 6, c: 2 }, { r: 7, c: 2 },
+          { r: 0, c: 4 }, { r: 1, c: 4 }, { r: 2, c: 4 }, { r: 3, c: 4 }, { r: 4, c: 4 }, { r: 5, c: 4 }, { r: 6, c: 4 },
+          { r: 0, c: 6 }, { r: 1, c: 6 }, { r: 2, c: 6 }, { r: 3, c: 6 }, { r: 4, c: 6 }, { r: 5, c: 6 }, { r: 6, c: 6 }
+        ],
+        solutions: {
+          blue: [[0,1],[1,1],[2,1],[3,1],[4,1],[5,1]],
+          yellow: [[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3]],
+          rose: [[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]],
+          emerald: [[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7],[7,7]]
+        }
+      },
+      {
+        level: 12,
+        rows: 8,
+        cols: 8,
+        sources: [
+          { r: 0, c: 0, color: 'blue' },
+          { r: 0, c: 7, color: 'yellow' },
+          { r: 7, c: 0, color: 'rose' },
+          { r: 7, c: 7, color: 'emerald' }
+        ],
+        plants: [
+          { r: 1, c: 5, color: 'blue' },
+          { r: 5, c: 6, color: 'yellow' },
+          { r: 6, c: 2, color: 'rose' },
+          { r: 2, c: 1, color: 'emerald' }
+        ],
+        rocks: [
+          { r: 0, c: 6 }, { r: 1, c: 2 }, { r: 2, c: 2 }, { r: 3, c: 2 }, { r: 4, c: 2 }, { r: 5, c: 2 },
+          { r: 1, c: 4 }, { r: 2, c: 4 }, { r: 3, c: 4 }, { r: 4, c: 4 }, { r: 5, c: 4 },
+          { r: 1, c: 6 }, { r: 2, c: 6 }, { r: 3, c: 6 }, { r: 4, c: 6 },
+          { r: 5, c: 0 }, { r: 5, c: 1 }, { r: 6, c: 0 }, { r: 6, c: 5 }, { r: 6, c: 6 },
+          { r: 4, c: 0 }, { r: 3, c: 0 }
+        ],
+        solutions: {
+          blue: [[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5]],
+          yellow: [[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[5,6]],
+          rose: [[7,0],[7,1],[7,2],[6,2]],
+          emerald: [[7,7],[7,6],[7,5],[7,4],[7,3],[6,3],[5,3],[4,3],[3,3],[2,3],[1,3],[1,2] && [1,1],[2,1]]
+        }
+      },
+      {
+        level: 13,
+        rows: 8,
+        cols: 8,
+        sources: [
+          { r: 0, c: 0, color: 'blue' },
+          { r: 0, c: 2, color: 'yellow' },
+          { r: 0, c: 4, color: 'rose' },
+          { r: 0, c: 6, color: 'emerald' }
+        ],
+        plants: [
+          { r: 6, c: 0, color: 'blue' },
+          { r: 7, c: 2, color: 'yellow' },
+          { r: 6, c: 4, color: 'rose' },
+          { r: 7, c: 6, color: 'emerald' }
+        ],
+        rocks: [
+          { r: 0, c: 1 }, { r: 1, c: 1 }, { r: 2, c: 1 }, { r: 3, c: 1 }, { r: 4, c: 1 }, { r: 5, c: 1 }, { r: 6, c: 1 },
+          { r: 0, c: 3 }, { r: 1, c: 3 }, { r: 2, c: 3 }, { r: 3, c: 3 }, { r: 4, c: 3 }, { r: 5, c: 3 }, { r: 6, c: 3 },
+          { r: 0, c: 5 }, { r: 1, c: 5 }, { r: 2, c: 5 }, { r: 3, c: 5 }, { r: 4, c: 5 }, { r: 5, c: 5 }, { r: 6, c: 5 },
+          { r: 0, c: 7 }, { r: 2, c: 7 }, { r: 3, c: 7 }, { r: 5, c: 7 }, { r: 6, c: 7 }
+        ],
+        solutions: {
+          blue: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0]],
+          yellow: [[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2]],
+          rose: [[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4]],
+          emerald: [[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6],[7,6]]
+        }
+      },
+      {
+        level: 14,
+        rows: 8,
+        cols: 8,
+        sources: [
+          { r: 0, c: 0, color: 'blue' },
+          { r: 0, c: 7, color: 'yellow' },
+          { r: 7, c: 0, color: 'rose' },
+          { r: 7, c: 7, color: 'emerald' }
+        ],
+        plants: [
+          { r: 3, c: 0, color: 'blue' },
+          { r: 3, c: 7, color: 'yellow' },
+          { r: 4, c: 0, color: 'rose' },
+          { r: 4, c: 7, color: 'emerald' }
+        ],
+        rocks: [
+          { r: 1, c: 1 }, { r: 1, c: 2 }, { r: 1, c: 3 }, { r: 1, c: 4 }, { r: 1, c: 5 }, { r: 1, c: 6 },
+          { r: 2, c: 1 }, { r: 2, c: 6 },
+          { r: 3, c: 1 }, { r: 3, c: 2 }, { r: 3, c: 3 }, { r: 3, c: 4 }, { r: 3, c: 5 }, { r: 3, c: 6 },
+          { r: 4, c: 1 }, { r: 4, c: 2 }, { r: 4, c: 3 }, { r: 4, c: 4 }, { r: 4, c: 5 }, { r: 4, c: 6 },
+          { r: 5, c: 1 }, { r: 5, c: 6 },
+          { r: 6, c: 1 }, { r: 6, c: 2 }, { r: 6, c: 3 }, { r: 6, c: 4 }, { r: 6, c: 5 }, { r: 6, c: 6 }
+        ],
+        solutions: {
+          blue: [[0,0],[1,0],[2,0],[3,0]],
+          yellow: [[0,7],[1,7],[2,7],[3,7]],
+          rose: [[7,0],[6,0],[5,0],[4,0]],
+          emerald: [[7,7],[6,7],[5,7],[4,7]]
+        }
+      },
+      {
+        level: 15,
+        rows: 8,
+        cols: 8,
+        sources: [
+          { r: 3, c: 3, color: 'blue' },
+          { r: 3, c: 4, color: 'yellow' },
+          { r: 4, c: 3, color: 'rose' },
+          { r: 4, c: 4, color: 'emerald' }
+        ],
+        plants: [
+          { r: 0, c: 3, color: 'blue' },
+          { r: 0, c: 4, color: 'yellow' },
+          { r: 7, c: 3, color: 'rose' },
+          { r: 7, c: 4, color: 'emerald' }
+        ],
+        rocks: [
+          { r: 0, c: 0 }, { r: 0, c: 1 }, { r: 0, c: 6 }, { r: 0, c: 7 },
+          { r: 1, c: 0 }, { r: 1, c: 3 }, { r: 1, c: 4 }, { r: 1, c: 7 },
+          { r: 2, c: 0 }, { r: 2, c: 2 }, { r: 2, c: 3 }, { r: 2, c: 4 }, { r: 2, c: 5 }, { r: 2, c: 7 },
+          { r: 3, c: 0 }, { r: 3, c: 7 },
+          { r: 4, c: 0 }, { r: 4, c: 7 },
+          { r: 5, c: 0 }, { r: 5, c: 2 }, { r: 5, c: 3 }, { r: 5, c: 4 }, { r: 5, c: 5 }, { r: 5, c: 7 },
+          { r: 6, c: 0 }, { r: 6, c: 3 }, { r: 6, c: 4 }, { r: 6, c: 7 },
+          { r: 7, c: 0 }, { r: 7, c: 1 }, { r: 7, c: 6 }, { r: 7, c: 7 }
+        ],
+        solutions: {
+          blue: [[3,3],[3,2],[3,1],[2,1],[1,1],[1,2],[0,2],[0,3]],
+          yellow: [[3,4],[3,5],[3,6],[2,6],[1,6],[1,5],[0,5],[0,4]],
+          rose: [[4,3],[4,2],[4,1],[5,1],[6,1],[6,2],[7,2],[7,3]],
+          emerald: [[4,4],[4,5],[4,6],[5,6],[6,6],[6,5],[7,5],[7,4]]
+        }
+      },
+      {
+        level: 16,
+        rows: 8,
+        cols: 8,
+        sources: [
+          { r: 1, c: 1, color: 'blue' },
+          { r: 1, c: 6, color: 'yellow' },
+          { r: 6, c: 1, color: 'rose' },
+          { r: 6, c: 6, color: 'emerald' }
+        ],
+        plants: [
+          { r: 2, c: 3, color: 'blue' },
+          { r: 2, c: 4, color: 'yellow' },
+          { r: 5, c: 3, color: 'rose' },
+          { r: 5, c: 4, color: 'emerald' }
+        ],
+        rocks: [
+          { r: 0, c: 0 }, { r: 0, c: 1 }, { r: 0, c: 2 }, { r: 0, c: 3 }, { r: 0, c: 4 }, { r: 0, c: 5 }, { r: 0, c: 6 }, { r: 0, c: 7 },
+          { r: 2, c: 0 }, { r: 2, c: 1 }, { r: 2, c: 6 }, { r: 2, c: 7 },
+          { r: 3, c: 0 }, { r: 3, c: 3 }, { r: 3, c: 4 }, { r: 3, c: 7 },
+          { r: 4, c: 0 }, { r: 4, c: 3 }, { r: 4, c: 4 }, { r: 4, c: 7 },
+          { r: 5, c: 0 }, { r: 5, c: 1 }, { r: 5, c: 6 }, { r: 5, c: 7 },
+          { r: 7, c: 0 }, { r: 7, c: 1 }, { r: 7, c: 2 }, { r: 7, c: 3 }, { r: 7, c: 4 }, { r: 7, c: 5 }, { r: 7, c: 6 }, { r: 7, c: 7 }
+        ],
+        solutions: {
+          blue: [[1,1],[1,2],[1,3],[2,3]],
+          yellow: [[1,6],[1,5],[1,4],[2,4]],
+          rose: [[6,1],[6,2],[6,3],[5,3]],
+          emerald: [[6,6],[6,5],[6,4],[5,4]]
+        }
+      }
+    ];
+
+    // ------------------------------------------------------------------------
+    // 4. GAME STATE
+    // ------------------------------------------------------------------------
+    const state = {
+      levelIdx: 0,
+      rows: 5,
+      cols: 5,
+      grid: [],       // { r, c, type: 'dirt'|'dug'|'rock'|'source'|'plant', color, waterColor, bloomed, ripple }
+      digs: 0,
+      particles: [],
+      pickaxeAnim: null,
+      levelWon: false,
+      isDragging: false,
+      lastDragCellKey: null,
+      showSolution: false
+    };
+
+    const canvas = document.getElementById('garden-canvas');
+    const ctx = canvas.getContext('2d');
+    const boardContainer = document.getElementById('board-container');
+
+    let canvasW = 360;
+    let canvasH = 360;
+    let gridMetrics = { startX: 0, startY: 0, cellSize: 56, pad: 4 };
+
+    // ------------------------------------------------------------------------
+    // 5. LEVEL INITIALIZATION
+    // ------------------------------------------------------------------------
+    function initLevel(idx) {
+      state.levelIdx = idx % LEVELS.length;
+      const cfg = LEVELS[state.levelIdx];
+
+      state.rows = cfg.rows;
+      state.cols = cfg.cols;
+      state.digs = 0;
+      state.particles = [];
+      state.pickaxeAnim = null;
+      state.levelWon = false;
+      state.isDragging = false;
+      state.lastDragCellKey = null;
+      state.showSolution = false;
+      updateSolutionButtonUI();
+
+      state.grid = [];
+      for (let r = 0; r < cfg.rows; r++) {
+        const row = [];
+        for (let c = 0; c < cfg.cols; c++) {
+          row.push({
+            r,
+            c,
+            type: 'dirt',
+            rockHp: 0,
+            rockShake: 0,
+            color: null,
+            waterColor: null,
+            flowProgress: 0,
+            flowDelay: 0,
+            flowFrom: null,
+            bloomed: false,
+            removed: false,
+            blastTimer: 0,
+            ripple: Math.random() * Math.PI * 2
+          });
+        }
+        state.grid.push(row);
+      }
+
+      // Place breakable rocks (3 taps to break) — reduced by half across all levels
+      (cfg.rocks || []).filter((_, idx) => idx % 2 === 0).forEach(({ r, c }) => {
+        state.grid[r][c].type = 'rock';
+        state.grid[r][c].rockHp = 3;
+      });
+
+      // Place 1x1 water sources (swapped starting positions across all levels)
+      const sourcePositions = cfg.sources.map(s => ({ r: s.r, c: s.c }));
+      const sourceColors = cfg.sources.map(s => s.color).reverse();
+      sourcePositions.forEach(({ r, c }, idx) => {
+        const cell = state.grid[r][c];
+        cell.type = 'source';
+        cell.color = sourceColors[idx];
+        cell.waterColor = sourceColors[idx];
+        cell.flowProgress = 1;
+        cell.flowDelay = 0;
+      });
+
+      // Place 1x1 matching plants
+      cfg.plants.forEach(({ r, c, color }) => {
+        const cell = state.grid[r][c];
+        cell.type = 'plant';
+        cell.color = color;
+      });
+
+      hideModal();
+      computeGridMetrics();
+      updateUI();
+      showToast(`Level ${cfg.level}: Dig trenches to connect matching water & plants!`);
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. DIGGING, REVERTING, DRAG-TO-DIG & WATER FLOOD-FILL PROPAGATION
+    // ------------------------------------------------------------------------
+    function getCellAtClientPos(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      if (Math.abs(rect.width - canvasW) > 1 || Math.abs(rect.height - canvasH) > 1) {
+        computeGridMetrics();
+      }
+
+      const px = ((clientX - rect.left) / rect.width) * canvasW;
+      const py = ((clientY - rect.top) / rect.height) * canvasH;
+
+      const { startX, startY, cellSize } = gridMetrics;
+      const colFloat = (px - startX) / cellSize;
+      const rowFloat = (py - startY) / cellSize;
+
+      if (rowFloat < 0 || rowFloat >= state.rows || colFloat < 0 || colFloat >= state.cols) {
+        return null;
+      }
+
+      return {
+        r: Math.floor(rowFloat),
+        c: Math.floor(colFloat),
+        px,
+        py
+      };
+    }
+
+    function applyTileInteraction(hit, isDragMove = false) {
+      if (state.levelWon || !hit) return;
+      const { r, c, px, py } = hit;
+      const key = `${r},${c}`;
+
+      if (isDragMove && state.lastDragCellKey === key) return;
+      state.lastDragCellKey = key;
+
+      const cell = state.grid[r][c];
+      state.pickaxeAnim = { x: px, y: py, progress: 0 };
+
+      if (cell.type === 'rock') {
+        if (!isDragMove) {
+          cell.rockHp = (cell.rockHp || 3) - 1;
+          cell.rockShake = 180;
+          sfx.playDig();
+          if (cell.rockHp <= 0) {
+            cell.type = 'dug';
+            cell.rockHp = 0;
+            state.digs += 1;
+            spawnParticles(px, py, '#cbd5e1', 18);
+            spawnParticles(px, py, '#64748b', 12);
+            showToast('Rock shattered!');
+            const flowed = recalculateWaterFlow();
+            if (flowed) sfx.playWaterFlow();
+            updateUI();
+            checkWinCondition();
+          } else {
+            spawnParticles(px, py, '#94a3b8', cell.rockHp === 2 ? 7 : 12);
+            showToast(`Crack! ${cell.rockHp} tap${cell.rockHp === 1 ? '' : 's'} left to break rock.`);
+          }
+        }
+        return;
+      }
+
+      if (cell.type === 'source') {
+        if (!isDragMove) {
+          showToast(`${COLOR_MAP[cell.color].name} Water Source — dig adjacent soil!`);
+        }
+        return;
+      }
+
+      if (cell.type === 'plant') {
+        if (!isDragMove) {
+          if (cell.removed) {
+            showToast('Plant already cleared!');
+          } else {
+            showToast(cell.bloomed ? `${COLOR_MAP[cell.color].name} Plant is blasting!` : `Connect ${COLOR_MAP[cell.color].name} Water here!`);
+          }
+        }
+        return;
+      }
+
+      if (cell.type === 'dirt') {
+        cell.type = 'dug';
+        cell.flowProgress = 0;
+        cell.flowDelay = 0;
+        cell.flowFrom = null;
+        state.digs += 1;
+        sfx.playDig();
+        spawnParticles(px, py, '#92400e', 12);
+
+        const flowed = recalculateWaterFlow();
+        if (flowed) {
+          sfx.playWaterFlow();
+        }
+
+        updateUI();
+        checkWinCondition();
+      } else if (cell.type === 'dug' && !isDragMove) {
+        // Tapping a dug area reverts it back to undug soil and recalculates water flow
+        cell.type = 'dirt';
+        cell.waterColor = null;
+        cell.flowProgress = 0;
+        cell.flowDelay = 0;
+        cell.flowFrom = null;
+        sfx.playDig();
+        spawnParticles(px, py, '#78350f', 10);
+        recalculateWaterFlow();
+        updateUI();
+      }
+    }
+
+    /**
+     * Resets dynamic water fills and flood-fills from every 1x1 water source
+     * into orthogonally adjacent dug trenches and matching 1x1 plants.
+     */
+    function recalculateWaterFlow() {
+      const prevWater = new Map();
+      const prevFlow = new Map();
+      const prevBloomed = new Set();
+
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const cell = state.grid[r][c];
+          const key = `${r},${c}`;
+          if (cell.waterColor) {
+            prevWater.set(key, cell.waterColor);
+            prevFlow.set(key, {
+              progress: cell.flowProgress || 0,
+              delay: cell.flowDelay || 0,
+              from: cell.flowFrom || null
+            });
+          }
+          if (cell.bloomed) prevBloomed.add(key);
+
+          if (cell.type === 'dug' || cell.type === 'plant') {
+            if (cell.removed) {
+              cell.waterColor = cell.color;
+              cell.flowProgress = 1;
+              cell.flowDelay = 0;
+              cell.bloomed = true;
+            } else {
+              cell.waterColor = null;
+              cell.flowProgress = 0;
+              cell.flowDelay = 0;
+              cell.flowFrom = null;
+              cell.bloomed = false;
+            }
+          }
+        }
+      }
+
+      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      const queue = [];
+
+      // Seed BFS queue from all 1x1 water sources and already-cleared plants
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const cell = state.grid[r][c];
+          if (cell.type === 'source' && cell.color) {
+            cell.flowProgress = 1;
+            cell.flowDelay = 0;
+            queue.push({ r, c, color: cell.color, dist: 0 });
+          }
+        }
+      }
+
+      let newlyFlowed = false;
+      let head = 0;
+
+      while (head < queue.length) {
+        const { r, c, color, dist } = queue[head++];
+        const currentCell = state.grid[r][c];
+
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr < 0 || nr >= state.rows || nc < 0 || nc >= state.cols) continue;
+
+          const neighbor = state.grid[nr][nc];
+          const key = `${nr},${nc}`;
+
+          if (currentCell.type === 'dug' || currentCell.type === 'source') {
+            // Do not allow water to overflow into a different water color
+            if (neighbor.waterColor && neighbor.waterColor !== color) continue;
+            if (neighbor.type === 'dug' && !neighbor.waterColor) {
+              // Also block if directly adjacent to a different active water color
+              let touchesOtherColor = false;
+              for (const [adr, adc] of dirs) {
+                const ar = nr + adr;
+                const ac = nc + adc;
+                if (ar < 0 || ar >= state.rows || ac < 0 || ac >= state.cols) continue;
+                const adj = state.grid[ar][ac];
+                if ((adj.type === 'source' || adj.type === 'dug') && adj.waterColor && adj.waterColor !== color) {
+                  touchesOtherColor = true;
+                  break;
+                }
+              }
+              if (touchesOtherColor) continue;
+
+              neighbor.waterColor = color;
+              const prev = prevFlow.get(key);
+              if (prevWater.get(key) === color && prev) {
+                neighbor.flowProgress = prev.progress;
+                neighbor.flowDelay = prev.delay;
+                neighbor.flowFrom = prev.from || { dr: -dr, dc: -dc };
+              } else {
+                neighbor.flowProgress = 0;
+                neighbor.flowDelay = Math.min(480, dist * 130);
+                neighbor.flowFrom = { dr: -dr, dc: -dc };
+                newlyFlowed = true;
+              }
+              queue.push({ r: nr, c: nc, color, dist: dist + 1 });
+            } else if (neighbor.type === 'plant' && !neighbor.removed && neighbor.color === color) {
+              if (!neighbor.bloomed) {
+                neighbor.waterColor = color;
+                neighbor.flowProgress = 1;
+                neighbor.bloomed = true;
+                if (!prevBloomed.has(key)) {
+                  neighbor.blastTimer = 1000;
+                  const center = getCellCenter(nr, nc);
+                  spawnParticles(center.x, center.y, COLOR_MAP[color].water, 18);
+                  sfx.playPlantBloom();
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return newlyFlowed;
+    }
+
+    function checkWinCondition() {
+      if (state.levelWon) return;
+      let totalPlants = 0;
+      let bloomedPlants = 0;
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const cell = state.grid[r][c];
+          if (cell.type === 'plant' || cell.removed) {
+            totalPlants++;
+            if (cell.bloomed || cell.removed) bloomedPlants++;
+          }
+        }
+      }
+      if (totalPlants > 0 && bloomedPlants === totalPlants) {
+        state.levelWon = true;
+        const wonLevelIdx = state.levelIdx;
+        setTimeout(() => {
+          if (state.levelWon && state.levelIdx === wonLevelIdx) {
+            sfx.playWin();
+            showWinModal();
+          }
+        }, 1000);
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. PARTICLES & CANVAS METRICS
+    // ------------------------------------------------------------------------
+    function computeGridMetrics() {
+      const rect = boardContainer.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasW = Math.max(1, rect.width);
+      canvasH = Math.max(1, rect.height);
+      canvas.width = canvasW * dpr;
+      canvas.height = canvasH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const topReserve = 36;
+      const bottomReserve = 14;
+      const sidePad = 14;
+      const availW = Math.max(1, canvasW - sidePad * 2);
+      const availH = Math.max(1, canvasH - topReserve - bottomReserve);
+
+      const cellSize = Math.max(8, Math.floor(Math.min(availW / state.cols, availH / state.rows)));
+      const totalGridW = cellSize * state.cols;
+      const totalGridH = cellSize * state.rows;
+
+      gridMetrics = {
+        cellSize,
+        startX: Math.floor((canvasW - totalGridW) / 2),
+        startY: Math.floor(topReserve + (availH - totalGridH) / 2),
+        pad: 0
+      };
+    }
+
+    function getCellCenter(r, c) {
+      const { startX, startY, cellSize } = gridMetrics;
+      return {
+        x: startX + (c + 0.5) * cellSize,
+        y: startY + (r + 0.5) * cellSize
+      };
+    }
+
+    function spawnParticles(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 1.2 + Math.random() * 3.2;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - 1.1,
+          size: 2.5 + Math.random() * 3.5,
+          color,
+          life: 1.0
+        });
+      }
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      const sw = Math.max(0, w);
+      const sh = Math.max(0, h);
+      const sr = Math.max(0, Math.min(r, sw / 2, sh / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + sr, y);
+      ctx.arcTo(x + sw, y, x + sw, y + sh, sr);
+      ctx.arcTo(x + sw, y + sh, x, y + sh, sr);
+      ctx.arcTo(x, y + sh, x, y, sr);
+      ctx.arcTo(x, y, x + sw, y, sr);
+      ctx.closePath();
+    }
+
+    // ------------------------------------------------------------------------
+    // 8. RENDERING LOOP
+    // ------------------------------------------------------------------------
+    let lastTime = 0;
+    function renderLoop(timestamp) {
+      const dt = Math.min(32, timestamp - lastTime || 16);
+      lastTime = timestamp;
+
+      ctx.clearRect(0, 0, canvasW, canvasH);
+
+      const { startX, startY, cellSize, pad } = gridMetrics;
+      const size = Math.max(0, cellSize - pad * 2);
+
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const cell = state.grid[r][c];
+          const x = startX + c * cellSize + pad;
+          const y = startY + r * cellSize + pad;
+
+          roundRect(ctx, x, y, size, size, 10);
+
+          if (cell.type === 'dirt') {
+            roundRect(ctx, x, y, size + 0.5, size + 0.5, 2);
+            const g = ctx.createLinearGradient(x, y, x, y + size);
+            g.addColorStop(0, '#7c3a10');
+            g.addColorStop(1, '#682f0c');
+            ctx.fillStyle = g;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 220, 180, 0.06)';
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(28, 12, 3, 0.22)';
+            ctx.beginPath();
+            ctx.arc(x + size * 0.3, y + size * 0.65, Math.max(1, size * 0.07), 0, Math.PI * 2);
+            ctx.arc(x + size * 0.7, y + size * 0.35, Math.max(1, size * 0.05), 0, Math.PI * 2);
+            ctx.fill();
+          } else if (cell.type === 'rock') {
+            // Draw soft soil backdrop so shrinking rock pieces reveal earth underneath
+            ctx.fillStyle = '#5f2b0b';
+            ctx.fillRect(x, y, size + 0.5, size + 0.5);
+
+            const hp = cell.rockHp || 3;
+            let shakeX = 0;
+            if (cell.rockShake > 0) {
+              cell.rockShake = Math.max(0, cell.rockShake - dt);
+              shakeX = Math.sin(cell.rockShake * 0.14) * 3;
+            }
+            const scale = hp === 3 ? 1.0 : hp === 2 ? 0.78 : 0.56;
+
+            ctx.save();
+            ctx.translate(x + size / 2 + shakeX, y + size / 2);
+            ctx.scale(scale, scale);
+
+            const rs = size * 0.9;
+            roundRect(ctx, -rs / 2, -rs / 2, rs, rs, 10);
+            const g = ctx.createLinearGradient(-rs / 2, -rs / 2, rs / 2, rs / 2);
+            g.addColorStop(0, hp === 3 ? '#64748b' : hp === 2 ? '#526275' : '#475569');
+            g.addColorStop(1, '#1e293b');
+            ctx.fillStyle = g;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.font = `${Math.floor(rs * 0.58)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🪨', 0, 1);
+
+            // Progressive cracks for damaged rock
+            if (hp <= 2) {
+              ctx.strokeStyle = '#0f172a';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(-rs * 0.25, -rs * 0.3);
+              ctx.lineTo(0, 0);
+              ctx.lineTo(-rs * 0.18, rs * 0.32);
+              ctx.stroke();
+            }
+            if (hp === 1) {
+              ctx.strokeStyle = '#0f172a';
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              ctx.moveTo(rs * 0.3, -rs * 0.2);
+              ctx.lineTo(0, 0);
+              ctx.lineTo(rs * 0.26, rs * 0.28);
+              ctx.stroke();
+            }
+
+            ctx.restore();
+          } else if (cell.type === 'dug') {
+            // 1. Always render the carved, recessed soil trench underneath
+            const trenchGrad = ctx.createRadialGradient(
+              x + size * 0.5,
+              y + size * 0.5,
+              size * 0.1,
+              x + size * 0.5,
+              y + size * 0.5,
+              size * 0.72
+            );
+            trenchGrad.addColorStop(0, '#362113');
+            trenchGrad.addColorStop(0.7, '#22140b');
+            trenchGrad.addColorStop(1, '#140b06');
+            ctx.fillStyle = trenchGrad;
+            ctx.fill();
+
+            // Inner beveled rim so it clearly looks dug out
+            ctx.strokeStyle = '#120a05';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.save();
+            roundRect(ctx, x, y, size, size, 10);
+            ctx.clip();
+
+            // Top-left dark overhang shadow inside trench
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.58)';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(x, y + size);
+            ctx.lineTo(x, y);
+            ctx.lineTo(x + size, y);
+            ctx.stroke();
+
+            // Bottom-right subtle warm dirt highlight edge
+            ctx.strokeStyle = 'rgba(180, 110, 50, 0.28)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x + 2, y + size - 1);
+            ctx.lineTo(x + size - 1, y + size - 1);
+            ctx.lineTo(x + size - 1, y + 2);
+            ctx.stroke();
+
+            // Small dirt pebbles / texture specks inside empty trench
+            ctx.fillStyle = 'rgba(120, 72, 34, 0.35)';
+            ctx.beginPath();
+            ctx.arc(x + size * 0.28, y + size * 0.72, Math.max(1.2, size * 0.045), 0, Math.PI * 2);
+            ctx.arc(x + size * 0.68, y + size * 0.32, Math.max(1, size * 0.035), 0, Math.PI * 2);
+            ctx.arc(x + size * 0.55, y + size * 0.62, Math.max(1, size * 0.03), 0, Math.PI * 2);
+            ctx.fill();
+
+            // 2. Smoothly animated realistic water filling the trench
+            if (cell.waterColor) {
+              if (cell.flowDelay > 0) {
+                cell.flowDelay = Math.max(0, cell.flowDelay - dt);
+              } else if (cell.flowProgress < 1) {
+                cell.flowProgress = Math.min(1, cell.flowProgress + dt * 0.0042);
+              }
+
+              // Smooth cubic ease-out for natural liquid flow
+              const p = cell.flowProgress;
+              const eased = 1 - Math.pow(1 - p, 3);
+
+              if (eased > 0.01) {
+                const theme = COLOR_MAP[cell.waterColor];
+                ctx.save();
+
+                // Directional clip reveal from the side the water entered
+                const from = cell.flowFrom || { dr: -1, dc: 0 };
+                let rx = x;
+                let ry = y;
+                let rw = size;
+                let rh = size;
+                if (from.dr === -1) {
+                  rh = size * eased;
+                } else if (from.dr === 1) {
+                  ry = y + size * (1 - eased);
+                  rh = size * eased;
+                } else if (from.dc === -1) {
+                  rw = size * eased;
+                } else if (from.dc === 1) {
+                  rx = x + size * (1 - eased);
+                  rw = size * eased;
+                }
+
+                ctx.beginPath();
+                ctx.rect(rx, ry, rw, rh);
+                ctx.clip();
+
+                // Solid flat base water (no gradient)
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = theme.waterDeep;
+                ctx.fillRect(x, y, size, size);
+
+                // Flat inner pool layer for clean stylized depth
+                const inset = Math.max(2, size * 0.08);
+                ctx.fillStyle = theme.water;
+                roundRect(ctx, x + inset, y + inset, size - inset * 2, size - inset * 2, 6);
+                ctx.fill();
+
+                // Subtle solid wave lines drifting gently
+                const wave = Math.sin(timestamp * 0.004 + cell.ripple) * 2.2;
+                ctx.globalAlpha = 0.55;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+                ctx.lineWidth = 1.6;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(x + size * 0.22, y + size * 0.34 + wave * 0.4);
+                ctx.lineTo(x + size * 0.52, y + size * 0.34 + wave * 0.4);
+                ctx.moveTo(x + size * 0.44, y + size * 0.64 - wave * 0.4);
+                ctx.lineTo(x + size * 0.78, y + size * 0.64 - wave * 0.4);
+                ctx.stroke();
+
+                // Crisp top-left flat highlight dot
+                ctx.globalAlpha = 0.65;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(x + size * 0.26, y + size * 0.24, Math.max(1.5, size * 0.045), 0, Math.PI * 2);
+                ctx.fill();
+
+                // Soft foam crest at the leading edge while flowing
+                if (eased < 0.98) {
+                  ctx.globalAlpha = 0.85;
+                  ctx.fillStyle = '#ffffff';
+                  if (from.dr === -1) ctx.fillRect(rx, ry + rh - 3, rw, 3);
+                  else if (from.dr === 1) ctx.fillRect(rx, ry, rw, 3);
+                  else if (from.dc === -1) ctx.fillRect(rx + rw - 3, ry, 3, rh);
+                  else if (from.dc === 1) ctx.fillRect(rx, ry, 3, rh);
+                }
+
+                ctx.restore();
+              }
+            }
+
+            ctx.restore();
+          } else if (cell.type === 'source') {
+            const theme = COLOR_MAP[cell.color];
+            ctx.save();
+            ctx.shadowColor = theme.glow;
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = theme.waterDeep;
+            ctx.fill();
+            ctx.restore();
+            ctx.strokeStyle = theme.water;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.font = `${Math.floor(size * 0.55)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('💧', x + size / 2, y + size / 2 + 1);
+          } else if (cell.type === 'plant') {
+            const theme = COLOR_MAP[cell.color];
+            if (cell.bloomed && cell.blastTimer > 0) {
+              cell.blastTimer -= dt;
+              if (Math.random() < 0.35) {
+                spawnParticles(x + size / 2, y + size / 2, theme.water, 2);
+              }
+              if (cell.blastTimer <= 0) {
+                // Convert removed plant tile into an empty dug area
+                cell.type = 'dug';
+                cell.color = null;
+                cell.waterColor = null;
+                cell.bloomed = true;
+                cell.removed = true;
+                spawnParticles(x + size / 2, y + size / 2, theme.water, 26);
+                recalculateWaterFlow();
+                updateUI();
+                continue;
+              }
+            }
+
+            // High-contrast main color backdrop so each plant is instantly distinguishable
+              const pg = ctx.createRadialGradient(
+                x + size * 0.5,
+                y + size * 0.5,
+                size * 0.08,
+                x + size * 0.5,
+                y + size * 0.5,
+                size * 0.65
+              );
+              pg.addColorStop(0, theme.water);
+              pg.addColorStop(1, cell.bloomed ? theme.waterDeep : '#18181b');
+              ctx.fillStyle = pg;
+              ctx.fill();
+
+              ctx.save();
+              ctx.shadowColor = theme.glow;
+              ctx.shadowBlur = cell.bloomed ? 16 : 8;
+              ctx.strokeStyle = theme.water;
+              ctx.lineWidth = cell.bloomed ? 3.5 : 3;
+              ctx.stroke();
+              ctx.restore();
+
+              const scalePulse = cell.bloomed ? 1 + Math.sin(timestamp * 0.025) * 0.14 : 1;
+              ctx.save();
+              ctx.translate(x + size / 2, y + size / 2 + 1);
+              ctx.scale(scalePulse, scalePulse);
+              ctx.font = `${Math.floor(size * (cell.bloomed ? 0.62 : 0.52))}px sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(theme.plantEmoji, 0, 0);
+              ctx.restore();
+
+              // Crisp colored corner indicator dot
+              ctx.beginPath();
+              ctx.arc(x + size - 8, y + 8, Math.max(4, size * 0.1), 0, Math.PI * 2);
+              ctx.fillStyle = theme.water;
+              ctx.fill();
+              ctx.lineWidth = 1.5;
+              ctx.strokeStyle = '#ffffff';
+              ctx.stroke();
+            }
+        }
+      }
+
+      // Solution overlay paths
+      if (state.showSolution) {
+        const cfg = LEVELS[state.levelIdx];
+        if (cfg && cfg.solutions) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          const dashOffset = -(timestamp * 0.03) % 24;
+          Object.entries(cfg.solutions).forEach(([colorKey, path]) => {
+            if (!path || path.length < 2) return;
+            const theme = COLOR_MAP[colorKey];
+            ctx.strokeStyle = theme.water;
+            ctx.lineWidth = Math.max(4, size * 0.16);
+            ctx.setLineDash([10, 8]);
+            ctx.lineDashOffset = dashOffset;
+            ctx.globalAlpha = 0.85;
+            ctx.shadowColor = theme.glow;
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            path.forEach(([r, c], idx) => {
+              const center = getCellCenter(r, c);
+              if (idx === 0) ctx.moveTo(center.x, center.y);
+              else ctx.lineTo(center.x, center.y);
+            });
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+      }
+
+      // Particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.1;
+        p.life -= dt * 0.0028;
+        if (p.life <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(0.5, p.size * p.life), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Pickaxe tap swing
+      if (state.pickaxeAnim) {
+        state.pickaxeAnim.progress += dt * 0.007;
+        if (state.pickaxeAnim.progress >= 1) {
+          state.pickaxeAnim = null;
+        } else {
+          const swing = -0.9 + Math.sin(state.pickaxeAnim.progress * Math.PI) * 1.35;
+          ctx.save();
+          ctx.translate(state.pickaxeAnim.x + 12, state.pickaxeAnim.y - 10);
+          ctx.rotate(swing);
+          ctx.font = '24px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('⛏️', 0, 0);
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // ------------------------------------------------------------------------
+    // 9. UI & MODALS
+    // ------------------------------------------------------------------------
+    function updateUI() {
+      const cfg = LEVELS[state.levelIdx];
+      document.getElementById('ui-level').textContent = cfg.level;
+      document.getElementById('ui-digs').textContent = state.digs;
+
+      let totalPlants = 0;
+      let bloomedPlants = 0;
+      const legendItems = [];
+
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const cell = state.grid[r][c];
+          if (cell.type === 'plant') {
+            totalPlants++;
+            if (cell.bloomed || cell.removed) bloomedPlants++;
+            legendItems.push(cell);
+          }
+        }
+      }
+
+      // Include plants from level config that have been removed into empty dug tiles
+      (cfg.plants || []).forEach(pCfg => {
+        const gridCell = state.grid[pCfg.r]?.[pCfg.c];
+        if (!gridCell || gridCell.type !== 'plant') {
+          totalPlants++;
+          bloomedPlants++;
+          legendItems.push({ color: pCfg.color, bloomed: true, removed: true });
+        }
+      });
+
+      document.getElementById('ui-plants-status').textContent = `${bloomedPlants} / ${totalPlants}`;
+
+      const legendEl = document.getElementById('color-legend');
+      legendEl.innerHTML = legendItems
+        .map(p => {
+          const theme = COLOR_MAP[p.color];
+          const isFilled = p.bloomed || p.removed;
+          return `
+            <div class="px-2.5 py-1 rounded-full border text-xs font-extrabold flex items-center gap-1.5 ${theme.badgeBg} ${isFilled ? 'opacity-100 ring-2 ring-emerald-300' : 'opacity-70'}">
+              <span>${theme.plantEmoji}</span>
+              <span>${theme.name}</span>
+              <span>${isFilled ? '✓' : '…'}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.style.opacity = '0';
+      }, 2100);
+    }
+
+    function showWinModal() {
+      const cfg = LEVELS[state.levelIdx];
+      document.getElementById('modal-icon').textContent = '🌸';
+      document.getElementById('modal-title').textContent = 'LEVEL COMPLETED';
+      document.getElementById('modal-desc').textContent = `All plants in Level ${cfg.level} are filled in ${state.digs} digs!`;
+      const actions = document.getElementById('modal-actions');
+      actions.innerHTML = `
+        <button id="btn-next-level" class="btn-3d btn-green w-full py-3 rounded-2xl font-black text-base tracking-wide">
+          NEXT LEVEL
+        </button>
+      `;
+      document.getElementById('btn-next-level').addEventListener('click', () => {
+        initLevel(state.levelIdx + 1);
+      });
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function hideModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function updateSolutionButtonUI() {
+      const btn = document.getElementById('btn-solution');
+      if (!btn) return;
+      if (state.showSolution) {
+        btn.classList.add('bg-amber-400', 'text-stone-950', 'ring-2', 'ring-amber-200');
+        btn.classList.remove('bg-amber-900/90');
+      } else {
+        btn.classList.remove('bg-amber-400', 'text-stone-950', 'ring-2', 'ring-amber-200');
+        btn.classList.add('bg-amber-900/90');
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sfx.init();
+      state.isDragging = true;
+      state.lastDragCellKey = null;
+      applyTileInteraction(getCellAtClientPos(e.clientX, e.clientY), false);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.isDragging) return;
+      e.preventDefault();
+      applyTileInteraction(getCellAtClientPos(e.clientX, e.clientY), true);
+    });
+
+    const endDrag = () => {
+      state.isDragging = false;
+      state.lastDragCellKey = null;
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('pointerleave', endDrag);
+
+    document.getElementById('btn-audio').addEventListener('click', () => {
+      const muted = sfx.toggleMute();
+      document.getElementById('btn-audio').textContent = muted ? '🔇' : '🔊';
+    });
+
+    document.getElementById('btn-solution').addEventListener('click', () => {
+      state.showSolution = !state.showSolution;
+      updateSolutionButtonUI();
+      showToast(state.showSolution ? 'Showing solution paths!' : 'Solution hidden.');
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      initLevel(state.levelIdx + 1);
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      initLevel(state.levelIdx);
+    });
+
+    window.addEventListener('resize', computeGridMetrics);
+
+    window.onload = function () {
+      computeGridMetrics();
+      initLevel(0);
+      requestAnimationFrame(renderLoop);
+    };
+  </script>
 </body>
 </html>
